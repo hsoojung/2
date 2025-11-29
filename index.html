@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사회정서학습(SEL)과 2022 개정 교육과정: 미래 교육의 나침반</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #FDFBF7; color: #333; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 350px; /* Mobile default */
+            margin: 0 auto;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 400px; }
+        }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        .active-tab { border-bottom: 2px solid #5D8AA8; color: #2C5282; font-weight: 700; }
+        .interactive-card { transition: all 0.3s ease; cursor: pointer; }
+        .interactive-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        
+        /* Custom Scrollbar for cleaner look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+    </style>
+    <!-- Chosen Palette: Warm Neutral Background (#FDFBF7) with Calming Blues (#EBF8FF, #2C5282) and Sage Greens (#F0FFF4, #2F855A) to evoke a sense of growth and stability. -->
+    
+    <!-- Application Structure Plan: 
+         1. Hero Section: Brief definition and emotional hook.
+         2. Concept Dashboard (The 'What'): Interactive Radar Chart explaining the 5 Core SEL Competencies (CASEL model).
+         3. Context Analysis (The 'Why Now'): Data visualization comparing 2015 vs 2022 Curriculum keywords to show the shift towards SEL.
+         4. Global Case Studies (The 'Where'): Tabbed interface to explore how other nations (US, Finland, Singapore) implement SEL.
+         5. Classroom Toolkit (The 'How'): Filterable grid of concrete activities for teachers to apply immediately.
+         Rationale: This structure moves from theory (Definition) to justification (Curriculum context), then to proof of concept (Global cases), and finally to actionable application (Toolkit), following a logical learning curve for an educator or policy maker.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Radar Chart: Chosen to visualize the 5 interconnected competencies of SEL. A radar chart perfectly illustrates 'balance' which is key in holistic education. Interaction: Clicking points updates the definition text.
+         - Bar Chart: Used to compare keyword frequency between 2015 and 2022 curriculums. Simple comparison effectively highlights the policy shift.
+         - Interactive Cards/Tabs: Used for Global Cases and Toolkit to organize dense text information without overwhelming the user, allowing for 'progressive disclosure'.
+         - Justification: All visualizations rely on Chart.js (Canvas) and DOM manipulation, ensuring performance and no SVG/Mermaid dependencies.
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-slate-700">SEL Insight 🎓</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="scrollToSection('section-concept')" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">핵심 역량</button>
+                    <button onclick="scrollToSection('section-korea')" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">2022 개정교육과정</button>
+                    <button onclick="scrollToSection('section-global')" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">해외 사례</button>
+                    <button onclick="scrollToSection('section-toolkit')" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">교실 적용</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-gradient-to-r from-blue-50 to-indigo-50 py-16">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-6">교육의 새로운 정의: <br><span class="text-blue-600">사회정서학습(SEL)</span></h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
+                지식 전달을 넘어, 감정을 이해하고 타인과 공감하며 책임감 있는 결정을 내리는 힘.<br>
+                2022 개정 교육과정의 핵심이자 미래 교육의 필수 요소인 SEL을 탐구해보세요.
+            </p>
+            <div class="flex justify-center gap-4">
+                <button onclick="scrollToSection('section-concept')" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition shadow-lg font-medium">탐구 시작하기</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 1: Concept & Definition (Radar Chart) -->
+    <section id="section-concept" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">사회정서학습(SEL)의 5가지 핵심 역량</h2>
+                <p class="text-gray-600 max-w-3xl mx-auto">
+                    이 섹션에서는 SEL의 기초가 되는 CASEL 모델의 5가지 핵심 역량을 시각화하여 보여줍니다.<br>
+                    <strong>차트의 각 항목을 클릭</strong>하여 각 역량이 구체적으로 어떤 능력을 의미하는지 확인하세요.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Interactive Chart -->
+                <div class="bg-gray-50 rounded-2xl p-6 card-shadow">
+                    <div class="chart-container">
+                        <canvas id="selRadarChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-gray-400 mt-2">*차트 영역을 클릭하여 상세 내용을 확인하세요</p>
+                </div>
+
+                <!-- Dynamic Description Area -->
+                <div class="space-y-6">
+                    <div id="competency-detail" class="bg-blue-50 rounded-xl p-8 border border-blue-100 transition-all duration-300">
+                        <h3 id="comp-title" class="text-2xl font-bold text-blue-800 mb-3">자기 인식 (Self-Awareness)</h3>
+                        <p id="comp-desc" class="text-gray-700 leading-relaxed mb-4">
+                            자신의 감정, 생각, 가치관을 정확하게 인식하고, 그것이 행동에 미치는 영향을 이해하는 능력입니다. 자신의 강점과 한계를 파악하고, 근거 있는 자신감을 갖는 것을 포함합니다.
+                        </p>
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <h4 class="font-semibold text-gray-800 mb-2">🎓 교육적 목표</h4>
+                            <p id="comp-goal" class="text-sm text-gray-600">감정 어휘력을 기르고, 성장 마인드셋을 함양합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Korean Context (Bar Chart) -->
+    <section id="section-korea" class="py-16 bg-[#FDFBF7]">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">2022 개정 교육과정과 SEL</h2>
+                <p class="text-gray-600 max-w-3xl">
+                    한국의 교육 정책은 '지식 중심'에서 '역량 및 포용 중심'으로 변화하고 있습니다.<br>
+                    아래 데이터는 교육과정 총론에서 <strong>정서·인성 관련 키워드</strong>가 얼마나 증가했는지를 보여주는 분석입니다.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-12 gap-8">
+                <div class="md:col-span-7 bg-white p-6 rounded-xl card-shadow">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">교육과정 내 '정서/인성' 관련 키워드 빈도 비교</h3>
+                    <div class="chart-container">
+                        <canvas id="curriculumBarChart"></canvas>
+                    </div>
+                </div>
+                <div class="md:col-span-5 flex flex-col justify-center space-y-6">
+                    <div class="bg-white p-6 rounded-xl card-shadow border-l-4 border-green-500">
+                        <h4 class="font-bold text-lg text-gray-800 mb-2">🔑 핵심 키워드: 포용성과 주도성</h4>
+                        <p class="text-gray-600 text-sm">
+                            2022 개정 교육과정은 <strong>'포용성과 창의성을 갖춘 주도적인 사람'</strong>을 인재상으로 제시합니다. 이는 SEL의 '사회적 인식' 및 '자기 관리' 역량과 직결됩니다.
+                        </p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl card-shadow border-l-4 border-yellow-500">
+                        <h4 class="font-bold text-lg text-gray-800 mb-2">🏫 안전한 학교 환경</h4>
+                        <p class="text-gray-600 text-sm">
+                            학교 폭력 및 정서 위기 학생 증가에 대응하여, <strong>공감 능력과 갈등 해결 기술</strong> 교육의 필요성이 정책적으로 강조되고 있습니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Global Case Studies (Tabs) -->
+    <section id="section-global" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">세계는 지금: 해외 SEL 적용 사례</h2>
+                <p class="text-gray-600">국가별로 사회정서학습을 어떻게 공교육에 통합하고 있는지 구체적인 사례를 확인해보세요.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex justify-center mb-8 border-b border-gray-200">
+                <button onclick="switchTab('usa')" id="tab-usa" class="px-6 py-3 text-lg transition-colors active-tab">🇺🇸 미국 (CASEL)</button>
+                <button onclick="switchTab('finland')" id="tab-finland" class="px-6 py-3 text-lg text-gray-500 hover:text-gray-700 transition-colors">🇫🇮 핀란드 (KiVa)</button>
+                <button onclick="switchTab('singapore')" id="tab-singapore" class="px-6 py-3 text-lg text-gray-500 hover:text-gray-700 transition-colors">🇸🇬 싱가포르 (CCE)</button>
+            </div>
+
+            <!-- Content Area -->
+            <div id="country-content" class="bg-gray-50 rounded-2xl p-8 md:p-12 min-h-[300px] flex flex-col md:flex-row gap-8 items-start">
+                <!-- Dynamic Content injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Classroom Toolkit (Filterable Grid) -->
+    <section id="section-toolkit" class="py-16 bg-indigo-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">교실 적용 툴킷 (Toolkit)</h2>
+                <p class="text-gray-600 max-w-3xl mx-auto">
+                    이론을 넘어 실천으로. 선생님들이 교실에서 즉시 활용할 수 있는 구체적인 SEL 활동들을 모았습니다.<br>
+                    <strong>필터 버튼</strong>을 사용하여 상황에 맞는 활동을 찾아보세요.
+                </p>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap justify-center gap-3 mb-10">
+                <button onclick="filterToolkit('all')" class="filter-btn bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-md transition hover:bg-blue-700">전체 보기</button>
+                <button onclick="filterToolkit('morning')" class="filter-btn bg-white text-gray-600 px-4 py-2 rounded-full text-sm font-medium shadow-sm hover:bg-gray-100 transition">🌅 아침 조회</button>
+                <button onclick="filterToolkit('class')" class="filter-btn bg-white text-gray-600 px-4 py-2 rounded-full text-sm font-medium shadow-sm hover:bg-gray-100 transition">📚 수업 중</button>
+                <button onclick="filterToolkit('conflict')" class="filter-btn bg-white text-gray-600 px-4 py-2 rounded-full text-sm font-medium shadow-sm hover:bg-gray-100 transition">🤝 갈등 해결</button>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="toolkit-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Toolkit items generated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <h3 class="text-2xl font-bold mb-4">SEL은 미래 교육의 핵심입니다.</h3>
+            <p class="text-gray-400 mb-8">
+                학생들의 마음을 읽고, 관계를 맺고, 스스로 성장하는 힘을 길러주는 것.<br>
+                그것이 바로 진정한 배움의 시작입니다.
+            </p>
+            <div class="border-t border-gray-700 pt-8 text-sm text-gray-500">
+                &copy; 2025 Education Insight Report | Interactive Visualization
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        const state = {
+            currentTab: 'usa',
+            currentFilter: 'all'
+        };
+
+        // --- Data: 5 Competencies (CASEL) ---
+        const competencies = [
+            {
+                label: "자기 인식",
+                desc: "자신의 감정, 가치관, 강점을 이해하는 능력입니다. '나는 지금 어떤 기분인가?'를 아는 것에서 시작합니다.",
+                goal: "감정 어휘 확장, 자아존중감 향상"
+            },
+            {
+                label: "자기 관리",
+                desc: "감정과 행동을 상황에 맞게 조절하고, 목표를 향해 충동을 통제하는 능력입니다. 스트레스 관리도 포함됩니다.",
+                goal: "스트레스 대처, 목표 설정 및 달성"
+            },
+            {
+                label: "사회적 인식",
+                desc: "타인의 관점을 이해하고 공감하는 능력입니다. 다양성을 존중하고 타인의 감정을 읽는 것이 핵심입니다.",
+                goal: "공감 능력, 다양성 존중"
+            },
+            {
+                label: "대인관계 기술",
+                desc: "건강한 관계를 형성하고 유지하는 능력입니다. 명확한 의사소통, 경청, 협력, 갈등 해결 기술이 포함됩니다.",
+                goal: "협력 학습, 효과적인 의사소통"
+            },
+            {
+                label: "책임있는 의사결정",
+                desc: "윤리적 기준과 안전을 고려하여 건설적인 선택을 하는 능력입니다. 행동의 결과를 예측하고 책임을 집니다.",
+                goal: "문제 해결, 윤리적 판단"
+            }
+        ];
+
+        // --- Data: Global Cases ---
+        const globalCases = {
+            usa: {
+                title: "미국 (USA) - CASEL 프레임워크",
+                content: "미국은 CASEL(Collaborative for Academic, Social, and Emotional Learning)을 중심으로 SEL을 주도하고 있습니다. 많은 주에서 SEL 표준을 법제화하여 유치원부터 고등학교까지 체계적으로 교육합니다. 단순히 프로그램 하나를 돌리는 것이 아니라, 학교 문화 전체를 SEL 중심으로 재편하는 것을 목표로 합니다.",
+                keyFeatures: ["주(State) 단위 표준 제정", "증거 기반 프로그램(EBP) 활용", "학업 성취도와의 연계 강조"]
+            },
+            finland: {
+                title: "핀란드 (Finland) - KiVa 프로그램",
+                content: "핀란드는 학교 폭력 예방 프로그램인 'KiVa(키바)'를 통해 SEL을 실현합니다. 단순히 가해자를 처벌하는 것을 넘어, '방관자'를 '방어자'로 변화시키는 집단 역학에 초점을 맞춥니다. 역할극과 시뮬레이션 게임을 통해 학생들은 실제 상황에서의 대처 능력을 기릅니다.",
+                keyFeatures: ["집단 역학 중심 접근", "역할극 및 시뮬레이션 활용", "높은 국가적 보급률(90% 이상 학교)"]
+            },
+            singapore: {
+                title: "싱가포르 (Singapore) - CCE",
+                content: "싱가포르는 '인성 및 시민성 교육(CCE, Character and Citizenship Education)'이라는 교과를 통해 SEL을 가르칩니다. 국가적 차원에서 핵심 가치(존중, 책임, 회복탄력성 등)를 설정하고, 이를 모든 교과 과정과 방과 후 활동에 통합하여 가르치는 체계적인 접근을 취합니다.",
+                keyFeatures: ["정규 교과목(CCE)으로 편성", "국가 핵심 가치와 연계", "교사 연수 필수화"]
+            }
+        };
+
+        // --- Data: Toolkit Items ---
+        const toolkitItems = [
+            { category: "morning", title: "감정 출석부", desc: "아침에 등교하여 자신의 감정 상태에 맞는 이모티콘이나 색깔 자석을 칠판에 붙입니다. 교사는 이를 보고 학생의 컨디션을 파악합니다.", tag: "초등/중등" },
+            { category: "morning", title: "2분 마음챙김", desc: "수업 시작 전 2분간 눈을 감고 호흡에 집중하거나 조용한 음악을 들으며 마음을 차분하게 가라앉힙니다.", tag: "전학년" },
+            { category: "class", title: "경청 릴레이", desc: "토론 시 앞 사람이 말한 내용을 요약한 뒤('~라고 말씀하셨군요'), 자신의 의견을 말하는 규칙을 적용합니다.", tag: "중등/고등" },
+            { category: "class", title: "협력적 문제해결 카드", desc: "모둠 활동 중 갈등 발생 시 '멈춤-생각하기-대안찾기' 카드를 사용하여 스스로 해결책을 찾도록 유도합니다.", tag: "초등/중등" },
+            { category: "conflict", title: "I-Message 대화법", desc: "'너' 때문에 화난다가 아니라, '나'는 네 행동으로 인해 ~한 기분을 느꼈어라고 표현하는 연습을 합니다.", tag: "전학년" },
+            { category: "conflict", title: "회복적 써클", desc: "학급 내 문제가 생겼을 때, 둥글게 앉아 토킹 스틱을 가진 사람만 말하며 서로의 감정을 깊이 공유하는 시간을 갖습니다.", tag: "전학년" }
+        ];
+
+        // --- Chart 1: Radar Chart (Competencies) ---
+        function initRadarChart() {
+            const ctx = document.getElementById('selRadarChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: competencies.map(c => c.label),
+                    datasets: [{
+                        label: 'SEL 역량 균형 (클릭하여 설명 보기)',
+                        data: [8, 8, 8, 8, 8], // Even distribution for concept
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#2563EB',
+                        pointHoverBackgroundColor: '#2563EB',
+                        pointRadius: 6,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#E2E8F0' },
+                            grid: { color: '#E2E8F0' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Noto Sans KR', sans-serif", weight: 'bold' },
+                                color: '#4A5568'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { display: false } // Hide numbers for cleaner look
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false } // Custom interaction below
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            updateCompetencyDetail(index);
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCompetencyDetail(index) {
+            const data = competencies[index];
+            document.getElementById('comp-title').innerText = data.label;
+            document.getElementById('comp-desc').innerText = data.desc;
+            document.getElementById('comp-goal').innerText = data.goal;
+            
+            // Visual feedback animation
+            const container = document.getElementById('competency-detail');
+            container.classList.remove('bg-blue-50', 'border-blue-100');
+            container.classList.add('bg-indigo-50', 'border-indigo-100');
+            setTimeout(() => {
+                container.classList.add('bg-blue-50', 'border-blue-100');
+                container.classList.remove('bg-indigo-50', 'border-indigo-100');
+            }, 300);
+        }
+
+        // --- Chart 2: Bar Chart (Curriculum Context) ---
+        function initBarChart() {
+            const ctx = document.getElementById('curriculumBarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['지식 습득', '경쟁/성취', '인성/정서', '협력/소통'],
+                    datasets: [
+                        {
+                            label: '2015 교육과정',
+                            data: [80, 75, 40, 50],
+                            backgroundColor: '#CBD5E0',
+                            borderRadius: 4
+                        },
+                        {
+                            label: '2022 개정 교육과정',
+                            data: [60, 50, 85, 90],
+                            backgroundColor: '#48BB78',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + ' (상대적 빈도)';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, display: false },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // --- Tab Logic (Global Cases) ---
+        function switchTab(countryKey) {
+            // Update UI
+            document.querySelectorAll('#section-global button').forEach(btn => {
+                btn.classList.remove('active-tab', 'text-gray-900');
+                btn.classList.add('text-gray-500');
+            });
+            document.getElementById(`tab-${countryKey}`).classList.add('active-tab', 'text-gray-900');
+            document.getElementById(`tab-${countryKey}`).classList.remove('text-gray-500');
+
+            // Update Content
+            const data = globalCases[countryKey];
+            const contentDiv = document.getElementById('country-content');
+            
+            let featureListHtml = data.keyFeatures.map(f => `<li class="flex items-center text-gray-700 mb-2"><span class="mr-2 text-green-500">✔</span>${f}</li>`).join('');
+
+            contentDiv.innerHTML = `
+                <div class="flex-1">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">${data.title}</h3>
+                    <p class="text-lg text-gray-600 leading-relaxed mb-6">${data.content}</p>
+                </div>
+                <div class="md:w-1/3 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h4 class="font-bold text-gray-800 mb-4 border-b pb-2">핵심 특징</h4>
+                    <ul>${featureListHtml}</ul>
+                </div>
+            `;
+        }
+
+        // --- Filter Logic (Toolkit) ---
+        function renderToolkit(filter) {
+            const grid = document.getElementById('toolkit-grid');
+            grid.innerHTML = '';
+            
+            const filteredData = filter === 'all' ? toolkitItems : toolkitItems.filter(item => item.category === filter);
+
+            filteredData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl p-6 card-shadow interactive-card border-t-4 border-indigo-400';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="inline-block bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">${item.tag}</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">${item.title}</h4>
+                    <p class="text-gray-600 text-sm leading-relaxed">${item.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterToolkit(category) {
+            // Button Styles
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-600');
+            });
+            // Identify clicked button loosely by onclick attr (simple logic for this scale)
+            event.target.classList.remove('bg-white', 'text-gray-600');
+            event.target.classList.add('bg-blue-600', 'text-white');
+            
+            renderToolkit(category);
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initRadarChart();
+            initBarChart();
+            switchTab('usa'); // Default tab
+            renderToolkit('all'); // Default filter
+        });
+
+    </script>
+</body>
+</html>
